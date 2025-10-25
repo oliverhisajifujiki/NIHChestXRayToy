@@ -1,0 +1,16 @@
+# Ignore large data and archives
+data/
+*.tar.gz
+
+# Ignore generated outputs
+outputs/
+__pycache__/
+*.pyc
+
+# Ignore virtual environments
+venv/
+env/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
