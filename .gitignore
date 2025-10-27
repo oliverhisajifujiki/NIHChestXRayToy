@@ -14,3 +14,11 @@ env/
 # Ignore system files
 .DS_Store
 Thumbs.db
+
+echo outputs/ > .gitignore
+echo data/ >> .gitignore
+echo __pycache__/ >> .gitignore
+echo *.pth >> .gitignore
+echo *.tar.gz >> .gitignore
+echo *.zip >> .gitignore
+echo *.csv >> .gitignore

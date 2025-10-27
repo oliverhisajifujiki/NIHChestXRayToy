@@ -1,17 +1,36 @@
 import tarfile, random, os, io
 from PIL import Image
 
-archives = ["images_01.tar.gz", "images_02.tar.gz", "images_03.tar.gz", "images_04.tar.gz"]
-target_dir = "sample_xrays"
-os.makedirs(target_dir, exist_ok=True)
+dataDir = "data"
+archives = [os.path.join(dataDir, f"images_{i:02d}.tar.gz") for i in range(1, 5)]  # 01–04
+targetDir = os.path.join(dataDir, "sampleXRays")
+os.makedirs(targetDir, exist_ok=True)
 
-n_per_archive = 600  # ~2400 images total
+nPerArchive = None  # target per archive // if none it takes them all
 
 for archive in archives:
+    print(f"Processing {archive}...")
+    if not os.path.exists(archive):
+        print(f"⚠️  Skipping {archive} (not found).")
+        continue
+
     with tarfile.open(archive, "r:gz") as tar:
-        members = [m for m in tar.getmembers() if m.name.endswith(".png") or m.name.endswith(".jpg")]
-        for m in random.sample(members, n_per_archive):
-            f = tar.extractfile(m)
-            if f is not None:
-                img = Image.open(io.BytesIO(f.read())).convert("RGB")
-                img.save(os.path.join(target_dir, os.path.basename(m.name)))
+        members = [m for m in tar.getmembers() if m.name.lower().endswith((".png", ".jpg"))]
+        print(f"  Found {len(members)} images inside archive.")
+
+        sampleSize = len(members) if nPerArchive is None else min(nPerArchive, len(members))
+        selectedMembers = random.sample(members, sampleSize)
+
+        for member in selectedMembers:
+            fileObj = tar.extractfile(member)
+            if fileObj is not None:
+                img = Image.open(io.BytesIO(fileObj.read())).convert("RGB")
+
+                baseName = os.path.basename(member.name)
+                archiveTag = os.path.basename(archive).split(".")[0]
+                savePath = os.path.join(targetDir, f"{os.path.splitext(baseName)[0]}_{archiveTag}.png")
+
+                img.save(savePath)
+
+print("✅ Finished extracting samples.")
+print(f"Total images saved: {len(os.listdir(targetDir))}")
